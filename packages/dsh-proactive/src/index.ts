@@ -21,6 +21,7 @@ import { ProactiveStore } from "./store.js";
 import { ProactiveScheduler } from "./scheduler.js";
 import { WakeDriver, type AgentPresetsPort, type AgentsFacade, type WakeDriverDeps } from "./wake.js";
 import { registerProactiveTools } from "./tools.js";
+import { isRootAgent, listRootAgents, type RootAgentRegistry, type SubagentRootPort } from "./root-agents.js";
 import { startScheduleSync, type ScheduleSyncHandle } from "./schedule-sync.js";
 import { ProactivePanelService } from "./panel/service.js";
 import { installPanelRoutes } from "./panel/routes.js";
@@ -177,15 +178,20 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
   // Register on every root agent exactly once: the listener covers agents
   // created/resumed after plugin load, the initial scan covers agents that
   // already exist when this plugin applies (boot order is not guaranteed).
+  // Root resolution goes through root-agents.ts: dsh 0.2.2 removed
+  // AgentRegistry.roots(), so the shim prefers subagents.rootOf() there and
+  // keeps roots() for older runtimes.
   // The schedule-sync handle is late-bound: tools and the panel only need a
   // way to REQUEST an immediate pass, never a construction-order guarantee.
   const syncRef: { current?: ScheduleSyncHandle } = {};
   const requestSync = (): Promise<unknown> => syncRef.current?.enqueueSync() ?? Promise.resolve(undefined);
   const hostLog = (level: "info" | "warn" | "error", message: string) => ctx.logger[level](message);
+  const agentRegistry = ctx.agents as unknown as RootAgentRegistry;
+  const subagentRoots = ctx.get("subagents", false) as SubagentRootPort | undefined;
   const registered = new WeakSet<Agent>();
   const registerOne = (agent: Agent) => {
     if (registered.has(agent)) return;
-    if (!ctx.agents.roots().includes(agent)) return;
+    if (!isRootAgent(agent, agentRegistry, subagentRoots)) return;
     registered.add(agent);
     registerProactiveTools(agent.ctx, agent, {
       store,
@@ -203,7 +209,7 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
     registerOne(agent);
     return undefined;
   });
-  for (const existing of ctx.agents.roots()) {
+  for (const existing of listRootAgents(agentRegistry, subagentRoots)) {
     registerOne(existing);
   }
 

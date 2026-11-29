@@ -22,7 +22,7 @@ dsh plugin --profile web add dsh-proactive
 
 It works out of the box: the package ships its own `dsh.bundle.patch`, so the dsh loader mounts `cordis.patch.yml` automatically — no manual profile edits needed.
 
-> **Compatibility**: this release targets **dsh 0.2.0-rc.1 and above** (see `peerDependencies`).
+> **Compatibility**: this release targets **dsh 0.2.0-rc.1 and above** (see `peerDependencies`). dsh 0.2.2 removed `AgentRegistry.roots()`; the plugin's compatibility shim switches to the new root check automatically, so no dsh downgrade is needed.
 > On earlier dsh releases (0.1.x), dsh's peer check **skips** the plugin entirely — please install `dsh-proactive@0.2.3` instead.
 
 GitHub source install (monorepo subdirectory; pnpm ≥10 requires allowing the build script):
