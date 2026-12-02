@@ -201,7 +201,10 @@ const STYLESHEET = String.raw`
 .dshp-panel .dshp-btn-primary {
   background: var(--dshp-accent);
   border-color: var(--dshp-accent);
-  color: #fff;
+  /* On a brand-primary surface the readable text color flips with the theme
+     (light theme: dark brand → white text; dark theme: near-white brand →
+     dark text). #fff made dark-mode primary buttons white-on-white. */
+  color: var(--dsw-alias-label-primary-inverted, #fff);
 }
 .dshp-panel .dshp-btn-primary:hover:not(:disabled) { filter: brightness(1.06); background: var(--dshp-accent); }
 .dshp-panel .dshp-btn-danger { color: var(--dshp-error); }
@@ -316,7 +319,9 @@ const STYLESHEET = String.raw`
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #fff;
+  /* Sits on the checked track, which is brand-primary (near-white in the dark
+     theme); a fixed #fff thumb vanished there. Follow the themed inverse. */
+  background: var(--dsw-alias-label-primary-inverted, #fff);
   box-shadow: 0 1px 2px rgba(0,0,0,0.2);
   transition: transform 0.15s ease;
 }
