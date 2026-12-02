@@ -72,6 +72,13 @@ const TIME_PATTERN = /^(?<hour>[01]\d|2[0-3]):(?<minute>[0-5]\d)$/;
 
 function defaultDataDir(): string {
   if (typeof process !== "undefined" && process.env["DSH_HOME"]) return process.env["DSH_HOME"] + "/proactive";
+  // [fang hotfix 2026-12-02] Never fall back to the Linux-only "/root/..." path
+  // on a Windows host: the desktop app never sets DSH_HOME, so the old fallback
+  // landed the store at <drive>:\\root\\.dsh\\proactive and ignored the user's
+  // real ~/.dsh/proactive config. USERPROFILE/HOME keeps both platforms on the
+  // conventional per-user location.
+  const home = typeof process !== "undefined" ? (process.env["USERPROFILE"] || process.env["HOME"]) : undefined;
+  if (home) return home + "/.dsh/proactive";
   return DEFAULT_CONFIG.dataDir;
 }
 
